@@ -237,6 +237,7 @@ def main():
         model_path.parent.mkdir(parents=True, exist_ok=True)
 
     best_acc = -1.0
+    best_loss = float("inf")
     best_epoch = 0
     history = []
     started = time.time()
@@ -267,8 +268,11 @@ def main():
 
         # Keep the best-validating epoch rather than whatever the last one
         # happens to be, so a late overfitting epoch cannot cost us the model.
-        if val_acc > best_acc:
-            best_acc, best_epoch = val_acc, epoch
+        # On an easy dataset val_acc saturates at 100% early and stops
+        # discriminating, so ties fall through to the lower validation loss --
+        # the more confident model of two that are both perfectly accurate.
+        if val_acc > best_acc or (val_acc == best_acc and val_loss < best_loss):
+            best_acc, best_loss, best_epoch = val_acc, val_loss, epoch
             torch.save(
                 {
                     "state_dict": model.state_dict(),
@@ -279,6 +283,7 @@ def main():
                     "norm_std": NORM_STD,
                     "epoch": epoch,
                     "val_acc": val_acc,
+                    "val_loss": val_loss,
                 },
                 model_path,
             )
@@ -287,7 +292,8 @@ def main():
     total_min = (time.time() - started) / 60
     print(
         f"\nDone in {total_min:.1f} min. "
-        f"Best val accuracy {best_acc * 100:.2f}% at epoch {best_epoch}."
+        f"Best epoch {best_epoch}: "
+        f"val_acc {best_acc * 100:.2f}%, val_loss {best_loss:.4f}."
     )
     print(f"Checkpoint: {model_path.resolve()}")
 
