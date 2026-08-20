@@ -1,7 +1,7 @@
 """Train a small MLP to predict heart disease from the Kaggle Heart Failure Prediction dataset.
 
 Usage:
-    python train.py                       # train with this branch's configuration
+    python train.py                       # train with the tuned configuration (see EXPERIMENTS.md)
     python train.py --hidden 128,64 --epochs 300 --dropout 0.3
     python train.py --seeds 42            # single run instead of the 5-seed default
 
@@ -51,21 +51,21 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data", type=Path, default=Path("data/heart.csv"))
     p.add_argument("--out", type=Path, default=Path("artifacts"))
-    p.add_argument("--hidden", type=str, default="32", help="comma separated hidden layer widths")
-    p.add_argument("--dropout", type=float, default=0.0)
-    p.add_argument("--epochs", type=int, default=50)
+    p.add_argument("--hidden", type=str, default="64,32", help="comma separated hidden layer widths")
+    p.add_argument("--dropout", type=float, default=0.4)
+    p.add_argument("--epochs", type=int, default=300)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1e-3)
-    p.add_argument("--weight-decay", type=float, default=0.0)
-    p.add_argument("--patience", type=int, default=0, help="early stopping patience, 0 disables it")
+    p.add_argument("--weight-decay", type=float, default=1e-3)
+    p.add_argument("--patience", type=int, default=40, help="early stopping patience, 0 disables it")
     p.add_argument(
         "--restore-best",
         action=argparse.BooleanOptionalAction,
-        default=False,
+        default=True,
         help="keep the weights from the best validation epoch instead of the last epoch",
     )
     p.add_argument("--seeds", type=str, default="0,1,2,3,4", help="comma separated seeds; metrics are averaged")
-    p.add_argument("--tag", type=str, default="baseline", help="label stored in metrics.json")
+    p.add_argument("--tag", type=str, default="strong-regularization", help="label stored in metrics.json")
     return p.parse_args()
 
 
