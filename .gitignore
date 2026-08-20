@@ -1,0 +1,4 @@
+.DS_Store
+.venv
+car_brand_model.pth
+__pycache__
