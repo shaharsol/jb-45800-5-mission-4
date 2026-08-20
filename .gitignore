@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Raw dataset (downloaded from Kaggle, not committed - see README)
+rps_data/
+archive/
+*.zip
+
+# OS noise
+.DS_Store
+Thumbs.db
