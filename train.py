@@ -1,14 +1,14 @@
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, random_split
-from torchvision import datasets, transforms
+from torchvision import datasets, transforms, models
 from pathlib import Path
 
 
 DATA_DIR = Path("data")
 MODEL_PATH = "car_brand_model.pth"
 
-IMAGE_SIZE = 128
+IMAGE_SIZE = 224
 BATCH_SIZE = 32
 EPOCHS = 10
 LEARNING_RATE = 0.001
@@ -28,6 +28,11 @@ transform = transforms.Compose([
     transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
     transforms.RandomHorizontalFlip(),
     transforms.ToTensor(),
+
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
 ])
 
 
@@ -64,46 +69,23 @@ val_loader = DataLoader(
     shuffle=False
 )
 
-class CarBrandCNN(nn.Module):
-    def __init__(self, num_classes):
-        super().__init__()
+weights = models.ResNet18_Weights.DEFAULT
 
-        self.features = nn.Sequential(
-
-            nn.Conv2d(3, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-
-            nn.Conv2d(64, 128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2)
-        )
-
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-
-            nn.Linear(
-                128 * (IMAGE_SIZE // 8) * (IMAGE_SIZE // 8),
-                256
-            ),
-
-            nn.ReLU(),
-            nn.Dropout(0.3),
-
-            nn.Linear(256, num_classes)
-        )
-
-    def forward(self, x):
-        x = self.features(x)
-        x = self.classifier(x)
-        return x
+model = models.resnet18(
+    weights=weights
+)
 
 
-model = CarBrandCNN(num_classes).to(device)
+for param in model.parameters():
+    param.requires_grad = False
+
+
+model.fc = nn.Linear(
+    model.fc.in_features,
+    num_classes
+)
+
+model = model.to(device)
 
 print(model)
 
@@ -111,7 +93,7 @@ print(model)
 loss_fn = nn.CrossEntropyLoss()
 
 optimizer = torch.optim.Adam(
-    model.parameters(),
+    model.fc.parameters(),
     lr=LEARNING_RATE
 )
 
@@ -121,9 +103,9 @@ for epoch in range(EPOCHS):
 
     model.train()
 
-    train_loss = 0
     train_correct = 0
     train_total = 0
+    train_loss = 0.0
 
     for images, labels in train_loader:
 
@@ -134,7 +116,10 @@ for epoch in range(EPOCHS):
 
         outputs = model(images)
 
-        loss = loss_fn(outputs, labels)
+        loss = loss_fn(
+            outputs,
+            labels
+        )
 
         loss.backward()
 
@@ -150,10 +135,10 @@ for epoch in range(EPOCHS):
 
         train_total += labels.size(0)
 
+
     train_accuracy = (
         100 * train_correct / train_total
     )
-
 
     model.eval()
 
@@ -190,6 +175,7 @@ for epoch in range(EPOCHS):
         f"Validation Accuracy: {val_accuracy:.2f}%"
     )
 
+
     if val_accuracy > best_accuracy:
 
         best_accuracy = val_accuracy
@@ -204,7 +190,7 @@ for epoch in range(EPOCHS):
         )
 
         print(
-            f" New best model saved: "
+            f"New best model saved: "
             f"{val_accuracy:.2f}%"
         )
 
@@ -217,5 +203,6 @@ print(
 )
 
 print(
-    f"Model saved to: {MODEL_PATH}"
+    f"Model saved to: "
+    f"{MODEL_PATH}"
 )
