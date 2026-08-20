@@ -3,11 +3,14 @@ from torch import nn
 from torchvision import transforms, models
 from PIL import Image
 from pathlib import Path
-
+import sys
 
 MODEL_PATH = "car_brand_model.pth"
-IMAGE_PATH = Path("predict_images/test.jpg")
 
+if len(sys.argv) > 1:
+    IMAGE_PATH = Path(sys.argv[1])
+else:
+    IMAGE_PATH = Path("predict_images/test.jpg")
 
 if torch.cuda.is_available():
     device = torch.device("cuda")

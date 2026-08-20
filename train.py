@@ -79,6 +79,9 @@ model = models.resnet18(
 for param in model.parameters():
     param.requires_grad = False
 
+for param in model.layer4.parameters():
+    param.requires_grad = True
+
 
 model.fc = nn.Linear(
     model.fc.in_features,
@@ -93,8 +96,8 @@ print(model)
 loss_fn = nn.CrossEntropyLoss()
 
 optimizer = torch.optim.Adam(
-    model.fc.parameters(),
-    lr=LEARNING_RATE
+    filter(lambda p: p.requires_grad, model.parameters()),
+    lr=0.0001
 )
 
 best_accuracy = 0.0
