@@ -94,8 +94,7 @@ Tuned configuration, averaged over 5 seeds (each seed uses a different split):
 The saved model (best validation seed) scores 0.930 ROC AUC, 0.855 accuracy and 0.865 F1 on its
 held-out test split, with a confusion matrix of TN=54, FP=8, FN=12, TP=64 over 138 test patients.
 
-See [EXPERIMENTS.md](EXPERIMENTS.md) for the eight configurations that were compared, what each one
-changed, and why this one was chosen.
+See [EXPERIMENTS.md](EXPERIMENTS.md) for the metrics of every configuration that was compared.
 
 ## Unseen input examples
 

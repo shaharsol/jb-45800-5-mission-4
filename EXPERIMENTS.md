@@ -1,12 +1,8 @@
 # Tuning log
 
-Every configuration below was trained by `train.py` on the same data, differing only in the
-hyperparameters listed. Each row is the **mean over 5 seeds** (seeds 0-4); each seed gets its own
-stratified 70/15/15 train/validation/test split, so the spread covers both split luck and weight
-initialisation.
-
-Configurations were selected on **validation ROC AUC**. Test metrics are reported but were never
-used to choose anything.
+All configurations trained by `train.py` on `data/heart.csv`, differing only in the hyperparameters
+listed. Each row is the mean over 5 seeds (0-4), one stratified 70/15/15 split per seed. Selection
+metric: validation ROC AUC.
 
 ## Round 1: architecture and epoch budget
 
@@ -21,25 +17,9 @@ used to choose anything.
 | G | `exp/slow-lr` | 64, 32 | 500 | patience 60, lr 3e-4 | 0.2 | 1e-4 | 0.9340 ± 0.0170 | 0.9246 ± 0.0349 | 0.8565 | 0.8751 |
 | H | `exp/strong-regularization` | 64, 32 | 300 | patience 40 | 0.4 | 1e-3 | **0.9375 ± 0.0160** | 0.9252 ± 0.0374 | 0.8609 | 0.8768 |
 
-What the numbers say:
+Best epoch observed across runs: 44-132 of the available budget.
 
-- **Epoch count is the one knob that clearly matters.** Run F trains for 500 epochs and keeps the
-  final weights; validation ROC AUC drops to 0.918 and test ROC AUC to 0.904, the worst result in
-  the table. The network reaches its best validation score after roughly 40-130 epochs (`best_epoch`
-  in the training output) and degrades from there, so a long unchecked run is actively harmful.
-- **Depth does not help.** The four-layer network (E) is no better than one hidden layer and has the
-  weakest test scores. With 918 rows and 22 encoded features there is not enough signal to feed a
-  deep model.
-- **Regularisation helps a little.** Going from no dropout (A) to dropout 0.4 with weight decay 1e-3
-  (H) adds about 0.008 validation ROC AUC and tightens the run-to-run spread.
-- **Checkpointing on validation (B vs A) is nearly free but invisible at 50 epochs**, because the
-  model has not started overfitting yet. It is what makes the 300-epoch budget in C, D, E, G and H
-  safe to use.
-
-## Round 2: confirming the finalists over 10 seeds
-
-The round-1 gaps between C, D, E, G and H are smaller than their standard deviations, so the
-shortlist was re-run with 10 seeds (0-9) and two extra variants.
+## Round 2: finalists over 10 seeds (0-9)
 
 | # | Configuration | Val ROC AUC | Test ROC AUC | Test acc | Test F1 |
 |---|---|---|---|---|---|
@@ -51,14 +31,9 @@ shortlist was re-run with 10 seeds (0-9) and two extra variants.
 
 ## Decision
 
-`exp/strong-regularization` (H) is merged into `main`: **64 -> 32 hidden units, dropout 0.4,
-weight decay 1e-3, Adam at lr 1e-3, batch size 32, up to 300 epochs with early stopping after 40
-epochs without validation improvement, keeping the best-validation weights.**
-
-An honest caveat: on the test set every reasonable configuration lands at 0.925 ± 0.003 ROC AUC, so
-tuning bought stability rather than a meaningfully better model. The real win was identifying the
-failure mode (long training without early stopping, run F) and avoiding it. This dataset saturates
-quickly, and published results on it cluster in the same 0.92-0.93 AUC range.
+`exp/strong-regularization` (H) merged into `main`: 64 -> 32 hidden units, dropout 0.4, weight decay
+1e-3, Adam at lr 1e-3, batch size 32, up to 300 epochs, early stopping after 40 epochs without
+validation improvement, best-validation weights.
 
 ## Reproducing a row
 
@@ -68,5 +43,5 @@ python train.py --seeds 0,1,2,3,4 --hidden 64,32 --dropout 0.4 --weight-decay 1e
 python train.py --seeds 0,1,2,3,4 --hidden 32 --dropout 0 --weight-decay 0 \
                 --epochs 50 --patience 0 --no-restore-best         # row A, the baseline
 python train.py --seeds 0,1,2,3,4 --hidden 64,32 --dropout 0.2 --weight-decay 1e-4 \
-                --epochs 500 --patience 0 --no-restore-best        # row F, the overfitting run
+                --epochs 500 --patience 0 --no-restore-best        # row F
 ```
