@@ -18,8 +18,6 @@ import numpy as np
 import torch
 from torch import nn
 
-# Hand-written patients that are not present in data/heart.csv, so every one of
-# them is genuinely unseen input for the model.
 EXAMPLES = [
     {
         "description": "39yo woman, atypical angina, healthy vitals, upsloping ST",
@@ -46,7 +44,7 @@ EXAMPLES = [
             "Sex": "M",
             "ChestPainType": "ASY",
             "RestingBP": 150,
-            "Cholesterol": 0,  # 0 encodes "cholesterol not measured" in this dataset
+            "Cholesterol": 0,
             "FastingBS": 1,
             "RestingECG": "ST",
             "MaxHR": 105,
@@ -147,7 +145,6 @@ def required_fields(prep: dict) -> list[str]:
 
 
 def encode(patient: dict, prep: dict) -> np.ndarray:
-    """Turn one patient dict into the exact feature vector layout train.py used."""
     missing = [f for f in required_fields(prep) if f not in patient]
     if missing:
         raise SystemExit(f"Patient is missing field(s): {missing}")

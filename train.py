@@ -5,7 +5,6 @@ Usage:
     python train.py --hidden 128,64 --epochs 300 --dropout 0.3
     python train.py --seeds 42            # single run instead of the 5-seed default
 
-Writes artifacts/model.pt (weights + preprocessing metadata) and artifacts/metrics.json.
 """
 
 from __future__ import annotations
@@ -34,8 +33,7 @@ from torch import nn
 TARGET = "HeartDisease"
 NUMERIC_COLS = ["Age", "RestingBP", "Cholesterol", "MaxHR", "Oldpeak"]
 BINARY_COLS = ["FastingBS"]
-# Levels are pinned so that the feature order never depends on what happens to
-# appear in a given split.
+
 CATEGORICAL_LEVELS = {
     "Sex": ["F", "M"],
     "ChestPainType": ["ASY", "ATA", "NAP", "TA"],
@@ -43,7 +41,7 @@ CATEGORICAL_LEVELS = {
     "ExerciseAngina": ["N", "Y"],
     "ST_Slope": ["Down", "Flat", "Up"],
 }
-# A zero in these columns means "not measured", not an actual measurement of 0.
+
 ZERO_AS_MISSING = ["RestingBP", "Cholesterol"]
 
 
