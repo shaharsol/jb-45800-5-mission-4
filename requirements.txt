@@ -1,0 +1,5 @@
+# torch and torchvision are pinned as a matching pair -- torchvision is built
+# against a specific torch version, and a mismatched pair fails on import.
+torch==2.13.0
+torchvision==0.28.0
+Pillow>=10.0
