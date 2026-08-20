@@ -3,9 +3,10 @@
 Example:
     python predict.py --model ./rps_model.pt --image ./test_images/rock_1.png
 
-The architecture, class names and preprocessing constants are read back out of
-the checkpoint, so this script cannot drift out of sync with train.py: change
-the backbone or the normalization there and predictions here follow along.
+This file is standalone -- it imports nothing from train.py. The architecture,
+class names and preprocessing constants are read back out of the checkpoint,
+so it still cannot drift out of sync with training: change the backbone or the
+normalization there and predictions here follow along automatically.
 """
 
 import argparse
@@ -23,9 +24,16 @@ if sys.platform == "win32":
 import torch
 import torch.nn as nn
 from PIL import Image
-from torchvision import transforms
+from torchvision import models, transforms
 
-from train import ARCHITECTURES
+# Deliberately duplicated from train.py rather than imported: this file has to
+# stand on its own. Only the constructor is needed here, never the pretrained
+# weights -- the checkpoint supplies every weight this script uses.
+ARCHITECTURES = {
+    "resnet18": models.resnet18,
+    "resnet34": models.resnet34,
+    "resnet50": models.resnet50,
+}
 
 
 def parse_args():
@@ -83,7 +91,7 @@ def load_model(model_path):
     arch = checkpoint.get("arch", "resnet18")
 
     # weights=None: no pretrained download here, the checkpoint holds everything.
-    factory, _ = ARCHITECTURES[arch]
+    factory = ARCHITECTURES[arch]
     model = factory(weights=None)
     model.fc = nn.Linear(model.fc.in_features, len(class_names))
     model.load_state_dict(checkpoint["state_dict"])

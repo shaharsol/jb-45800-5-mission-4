@@ -62,7 +62,6 @@ rps_data/
 > class it finds before training starts, so this mistake is visible in the first
 > few lines of output rather than after a wasted run.
 
-The raw dataset is **not** committed (see `.gitignore`).
 
 ---
 

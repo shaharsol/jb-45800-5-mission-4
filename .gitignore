@@ -6,8 +6,7 @@ venv/
 __pycache__/
 *.pyc
 
-# Raw dataset (downloaded from Kaggle, not committed - see README)
-rps_data/
+
 archive/
 *.zip
 

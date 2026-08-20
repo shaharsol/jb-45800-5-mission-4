@@ -58,11 +58,11 @@ def parse_args():
     )
     parser.add_argument(
         "--data-dir",
-        required=True,
+        default=os.path.join(".", "rps_data"),
         help="Folder containing one sub-folder per class.",
     )
     parser.add_argument(
-        "--epochs", type=int, default=8, help="Number of training epochs."
+        "--epochs", type=int, default=5, help="Number of training epochs."
     )
     parser.add_argument(
         "--model",
@@ -90,6 +90,19 @@ def parse_args():
         help="DataLoader worker processes. 0 is the safest default on Windows/macOS.",
     )
     parser.add_argument("--seed", type=int, default=42)
+
+    # Calibration levers. Both change the effective network structure, and
+    # both are recorded in the checkpoint so a run can be identified later.
+    parser.add_argument(
+        "--freeze-backbone",
+        action="store_true",
+        help="Train only the final layer and leave the pretrained features fixed.",
+    )
+    parser.add_argument(
+        "--no-pretrained",
+        action="store_true",
+        help="Start from random weights instead of ImageNet ones.",
+    )
     return parser.parse_args()
 
 
@@ -103,7 +116,7 @@ def set_seed(seed):
 def pick_device():
     if torch.cuda.is_available():
         return torch.device("cuda")
-    # Apple Silicon. The grader runs this on a Mac.
+    # Apple Silicon.
     if torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
@@ -174,10 +187,17 @@ def build_loaders(data_dir, batch_size, val_split, num_workers, seed):
     return train_loader, val_loader, train_source.classes, train_source
 
 
-def build_model(arch, num_classes, device):
-    """Load pretrained weights, then swap the 1000-way head for our own."""
+def build_model(arch, num_classes, device, pretrained=True, freeze_backbone=False):
+    """Load the backbone, then swap the 1000-way head for our own."""
     factory, weights = ARCHITECTURES[arch]
-    model = factory(weights=weights)
+    model = factory(weights=weights if pretrained else None)
+
+    if freeze_backbone:
+        # Turn the pretrained network into a fixed feature extractor. Done
+        # before fc is replaced, so the new head still trains.
+        for param in model.parameters():
+            param.requires_grad = False
+
     model.fc = nn.Linear(model.fc.in_features, num_classes)
     return model.to(device)
 
@@ -240,13 +260,29 @@ def main():
         source, classes, len(train_loader.dataset), len(val_loader.dataset)
     )
 
-    model = build_model(args.arch, len(classes), device)
+    model = build_model(
+        args.arch,
+        len(classes),
+        device,
+        pretrained=not args.no_pretrained,
+        freeze_backbone=args.freeze_backbone,
+    )
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+
+    # Frozen parameters have requires_grad=False; handing them to the
+    # optimizer would raise, so only the trainable ones go in.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.Adam(trainable, lr=args.lr)
+
+    total_tensors = sum(1 for _ in model.parameters())
+    print(
+        f"Config: arch={args.arch}  pretrained={not args.no_pretrained}  "
+        f"freeze_backbone={args.freeze_backbone}  epochs={args.epochs}  lr={args.lr}"
+    )
+    print(f"Training {len(trainable)} of {total_tensors} parameter tensors.\n")
 
     model_path = Path(args.model)
-    if model_path.parent != Path(""):
-        model_path.parent.mkdir(parents=True, exist_ok=True)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
 
     best_acc = -1.0
     best_loss = float("inf")
@@ -296,6 +332,8 @@ def main():
                     "epoch": epoch,
                     "val_acc": val_acc,
                     "val_loss": val_loss,
+                    "pretrained": not args.no_pretrained,
+                    "freeze_backbone": args.freeze_backbone,
                 },
                 model_path,
             )
