@@ -1,0 +1,44 @@
+[
+  {
+    "description": "52yo man, atypical angina, normal ECG, strong exercise capacity",
+    "Age": 52,
+    "Sex": "M",
+    "ChestPainType": "ATA",
+    "RestingBP": 128,
+    "Cholesterol": 205,
+    "FastingBS": 0,
+    "RestingECG": "Normal",
+    "MaxHR": 168,
+    "ExerciseAngina": "N",
+    "Oldpeak": 0.0,
+    "ST_Slope": "Up"
+  },
+  {
+    "description": "58yo woman, asymptomatic, cholesterol not measured, exercise angina, flat ST",
+    "Age": 58,
+    "Sex": "F",
+    "ChestPainType": "ASY",
+    "RestingBP": 145,
+    "Cholesterol": 0,
+    "FastingBS": 1,
+    "RestingECG": "ST",
+    "MaxHR": 120,
+    "ExerciseAngina": "Y",
+    "Oldpeak": 1.8,
+    "ST_Slope": "Flat"
+  },
+  {
+    "description": "71yo man, non-anginal pain, hypertrophy, reduced max heart rate",
+    "Age": 71,
+    "Sex": "M",
+    "ChestPainType": "NAP",
+    "RestingBP": 138,
+    "Cholesterol": 260,
+    "FastingBS": 0,
+    "RestingECG": "LVH",
+    "MaxHR": 118,
+    "ExerciseAngina": "N",
+    "Oldpeak": 1.2,
+    "ST_Slope": "Flat"
+  }
+]
