@@ -18,9 +18,21 @@ identical model without being told anything about how training was configured.
 
 import argparse
 import json
+import os
 import random
+import sys
 import time
 from pathlib import Path
+
+if sys.platform == "win32":
+    # PyTorch's DLLs link against the Microsoft Visual C++ runtime, which a
+    # bare Python install on Windows does not ship -- without it `import torch`
+    # dies with "WinError 126 ... c10.dll". requirements.txt pulls in
+    # msvc-runtime on Windows, which drops those DLLs inside the venv; this
+    # points torch's loader at them. No-op on macOS and Linux.
+    for _dll_dir in (Path(sys.prefix) / "Scripts", Path(sys.prefix)):
+        if (_dll_dir / "msvcp140.dll").is_file():
+            os.add_dll_directory(str(_dll_dir))
 
 import torch
 import torch.nn as nn

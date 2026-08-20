@@ -9,7 +9,16 @@ the backbone or the normalization there and predictions here follow along.
 """
 
 import argparse
+import os
+import sys
 from pathlib import Path
+
+if sys.platform == "win32":
+    # See the matching note in train.py: make the venv's MSVC runtime DLLs
+    # visible before torch is imported. No-op on macOS and Linux.
+    for _dll_dir in (Path(sys.prefix) / "Scripts", Path(sys.prefix)):
+        if (_dll_dir / "msvcp140.dll").is_file():
+            os.add_dll_directory(str(_dll_dir))
 
 import torch
 import torch.nn as nn
