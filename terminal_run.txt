@@ -1,2 +1,2 @@
-python train.py --data-dir "D:\Alexander\Documents\Учёба\Новая\John Bryce\Jobs\Exisices\06_Python. Tourch" --expected Men Women --output men-women-model.pth
-python predict.py --model men-women-model.pth --image D:\Alexander\Downloads\TestImages\labuteni.jpg --expected Men Women
+python train.py --data-dir "D:\Alexander\Documents\Учёба\Новая\John Bryce\Jobs\Exams\Exam4\Code\jb-45800-5-mission-4" --expected Men Women --output men-women-model.pth
+python predict.py --model men-women-model.pth --image "D:\Alexander\Downloads\TestImages\labuteni.jpg" --expected Men Women
