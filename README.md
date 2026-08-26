@@ -33,6 +33,8 @@ The classifier is a fully connected **Multi-Layer Perceptron (MLP)** implemented
 784 → 256 → 128 → 64 → 26
 ```
 
+## Usage
+
 ### Setup
 
 ```bash
@@ -63,6 +65,6 @@ python predict.py public/i-letter-2.png
 
 The script predicts the letter, shows its confidence and top 3 guesses, and saves a preview.
 
-### Dataset Credit
+## Dataset Credit
 
 Uses the **EMNIST** dataset by Gregory Cohen, Saeed Afshar, Jonathan Tapson, and André van Schaik.
