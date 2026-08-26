@@ -1,0 +1,44 @@
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+env/
+.env
+
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+.vscode/
+.idea/
+tempCodeRunnerFile.py
+
+# ==========================================
+# EMNIST Dataset - GITHUB-FRIENDLY BALANCED
+# ==========================================
+# The repository includes ONLY the balanced LETTERS dataset:
+# - emnist01/emnist-letters-train.csv (72 MB, 39,000 samples, 1,500 per class)
+# - emnist01/emnist-letters-test.csv (34 MB, 18,200 samples, 700 per class)
+#
+# Exclude all other EMNIST variants and source files:
+
+# EMNIST variants we don't use
+emnist01/emnist-balanced-*
+emnist01/emnist-byclass-*
+emnist01/emnist-bymerge-*
+emnist01/emnist-digits-*
+emnist01/emnist-mnist-*
+
+# Original binary source files (5+ GB)
+emnist01/emnist_source_files/
+
+# Outputs and generated files
+outputs/
+*.png
+!examples/*.png
+
+# Model checkpoints (except the final trained model)
+models/*.pt
+!models/emnist_letters_model.pt
