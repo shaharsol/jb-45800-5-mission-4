@@ -20,28 +20,28 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 class LetterMLP(nn.Module):
-    """A 784 -> 256 -> 128 -> 64 classifier with a configurable output size."""
+    """Multi-layer perceptron with configurable architecture."""
 
-    def __init__(self, num_classes: int = NUM_CLASSES):
+    def __init__(self, num_classes: int = NUM_CLASSES, architecture: list = None):
         super().__init__()
 
-        architecture = [
-            IMAGE_SIZE * IMAGE_SIZE,
-            256,
-            128,
-            64,
-            num_classes,
-        ]
+        if architecture is None:
+            architecture = [
+                IMAGE_SIZE * IMAGE_SIZE,
+                256,
+                128,
+                64,
+                num_classes,
+            ]
 
-        self.network = nn.Sequential(
-            nn.Linear(architecture[0], architecture[1]),
-            nn.ReLU(),
-            nn.Linear(architecture[1], architecture[2]),
-            nn.ReLU(),
-            nn.Linear(architecture[2], architecture[3]),
-            nn.ReLU(),
-            nn.Linear(architecture[3], architecture[4]),
-        )
+        # Build network dynamically from architecture
+        layers = []
+        for i in range(len(architecture) - 1):
+            layers.append(nn.Linear(architecture[i], architecture[i + 1]))
+            if i < len(architecture) - 2:  # No ReLU after last layer
+                layers.append(nn.ReLU())
+        
+        self.network = nn.Sequential(*layers)
 
     def forward(self, x):
         return self.network(x)
@@ -104,6 +104,18 @@ def parse_args():
         "--case-sensitive",
         action="store_true",
         help="Train 52 letter classes (A-Z and a-z) from EMNIST ByClass CSV files.",
+    )
+
+    parser.add_argument(
+        "--wider",
+        action="store_true",
+        help="Use wider architecture: 784->512->256->128->26",
+    )
+
+    parser.add_argument(
+        "--smaller",
+        action="store_true",
+        help="Use smaller architecture: 784->128->64->32->26",
     )
 
     return parser.parse_args()
@@ -249,13 +261,31 @@ def main():
         else NUM_CLASSES
     )
 
-    architecture = [
-        IMAGE_SIZE * IMAGE_SIZE,
-        256,
-        128,
-        64,
-        num_classes,
-    ]
+    # Build architecture based on flags
+    if args.wider:
+        architecture = [
+            IMAGE_SIZE * IMAGE_SIZE,
+            512,
+            256,
+            128,
+            num_classes,
+        ]
+    elif args.smaller:
+        architecture = [
+            IMAGE_SIZE * IMAGE_SIZE,
+            128,
+            64,
+            32,
+            num_classes,
+        ]
+    else:
+        architecture = [
+            IMAGE_SIZE * IMAGE_SIZE,
+            256,
+            128,
+            64,
+            num_classes,
+        ]
 
     print("Loading data...")
 
@@ -321,7 +351,8 @@ def main():
     )
 
     model = LetterMLP(
-        num_classes=num_classes
+        num_classes=num_classes,
+        architecture=architecture,
     )
 
     loss_fn = nn.CrossEntropyLoss()
